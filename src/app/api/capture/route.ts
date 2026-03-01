@@ -32,7 +32,7 @@ export async function POST(req: Request) {
             fileUrl: fileUrl
         }, { status: 200, headers: corsHeaders });
 
-    } catch (error) {
+    } catch (error: any) {
         console.error('[API Error]:', error);
         return NextResponse.json({
             error: error.message || 'Internal Server Error'

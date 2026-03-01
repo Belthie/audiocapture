@@ -3,7 +3,7 @@ import { spawn } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 
-export async function captureAudio(url) {
+export async function captureAudio(url: string): Promise<string> {
     const downloadDir = path.join(process.cwd(), 'public', 'downloads');
     if (!fs.existsSync(downloadDir)) {
         fs.mkdirSync(downloadDir, { recursive: true });

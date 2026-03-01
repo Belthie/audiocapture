@@ -1,0 +1,36 @@
+name: Push to SFTP
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install sshpass
+        run: sudo apt-get update && sudo apt-get install -y sshpass
+
+      - name: Create remote directory
+        run: |
+          sshpass -p ${{ secrets.SFTP_PASSWORD }} sftp -o StrictHostKeyChecking=no -P 22 ${{ secrets.SFTP_USERNAME }}@${{ secrets.SFTP_HOST }} <<< $"mkdir audiocapture" || true
+
+      - name: Prepare deployment directory
+        run: |
+          mkdir deploy_package
+          rsync -av --progress ./ deploy_package/ --exclude 'deploy_package' --exclude '.git' --exclude '.github' --exclude 'node_modules'
+
+      - name: Sync files to server
+        uses: wlixcc/SFTP-Deploy-Action@v1.2.4
+        with:
+          server: ${{ secrets.SFTP_HOST }}
+          username: ${{ secrets.SFTP_USERNAME }}
+          password: ${{ secrets.SFTP_PASSWORD }}
+          port: 22
+          local_path: './deploy_package/*'
+          remote_path: 'audiocapture'
+          delete_remote_files: false

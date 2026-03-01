@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -45,7 +46,7 @@
             border: 1px solid var(--card-border);
             border-radius: 24px;
             padding: 40px;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
             display: flex;
             flex-direction: column;
             gap: 20px;
@@ -53,8 +54,15 @@
         }
 
         @keyframes slideUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .logo-container {
@@ -85,12 +93,26 @@
             animation: wave 1.2s ease-in-out infinite;
             box-shadow: 0 0 10px var(--accent-glow);
         }
-        .delay-1 { animation-delay: 0.1s; }
-        .delay-2 { animation-delay: 0.2s; height: 32px; }
+
+        .delay-1 {
+            animation-delay: 0.1s;
+        }
+
+        .delay-2 {
+            animation-delay: 0.2s;
+            height: 32px;
+        }
 
         @keyframes wave {
-            0%, 100% { transform: scaleY(0.5); }
-            50% { transform: scaleY(1.2); }
+
+            0%,
+            100% {
+                transform: scaleY(0.5);
+            }
+
+            50% {
+                transform: scaleY(1.2);
+            }
         }
 
         .subtitle {
@@ -167,14 +189,16 @@
             width: 24px;
             height: 24px;
             margin: -12px 0 0 -12px;
-            border: 3px solid rgba(255,255,255,0.3);
+            border: 3px solid rgba(255, 255, 255, 0.3);
             border-top-color: white;
             border-radius: 50%;
             animation: spinner 0.8s linear infinite;
         }
 
         @keyframes spinner {
-            to { transform: rotate(360deg); }
+            to {
+                transform: rotate(360deg);
+            }
         }
 
         .status-message {
@@ -257,6 +281,7 @@
         }
     </style>
 </head>
+
 <body>
     <div class="container">
         <div class="card">
@@ -266,9 +291,9 @@
                 <div class="wave delay-2"></div>
                 <h1 class="title">Audio<span class="highlight">Capture</span></h1>
             </div>
-            
+
             <p class="subtitle">Extract and record audio from any web source effortlessly.</p>
-            
+
             <div class="input-group">
                 <input type="url" id="urlInput" placeholder="https://example.com/audio-page" class="url-input" required>
                 <button id="startBtn" class="btn-primary">Start Retrieval</button>
@@ -290,8 +315,8 @@
         // IMPORTANT: Update this variable with your actual Render URL!
         // It will look something like: 'https://audiocapture-1abc.onrender.com'
         // -------------------------------------------------------------
-        const RENDER_DOMAIN = 'https://YOUR_APP_NAME.onrender.com';
-        
+        const RENDER_DOMAIN = 'https://audiocapture-ru95.onrender.com';
+
         const RENDER_BACKEND_URL = `${RENDER_DOMAIN}/api/capture`;
 
         const startBtn = document.getElementById('startBtn');
@@ -323,11 +348,11 @@
                 if (response.ok) {
                     statusMessage.className = 'status-message success';
                     statusMessage.textContent = `✓ ${data.message}`;
-                    
+
                     if (data.fileUrl) {
                         // Create the full download URL linking to your Render server
                         const fullFileUrl = data.fileUrl.startsWith('http') ? data.fileUrl : `${RENDER_DOMAIN}${data.fileUrl}`;
-                        
+
                         audioPlayer.src = fullFileUrl;
                         downloadBtn.href = fullFileUrl;
                         resultContainer.style.display = 'flex';
@@ -346,4 +371,5 @@
         });
     </script>
 </body>
+
 </html>

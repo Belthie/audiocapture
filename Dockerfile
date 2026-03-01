@@ -19,4 +19,5 @@ RUN npm run build
 EXPOSE 3000
 
 # Start PulseAudio daemon, Xvfb, and Next.js
-CMD ["sh", "-c", "pulseaudio -D --exit-idle-time=-1 && Xvfb :99 -ac -screen 0 1280x1024x24 & export DISPLAY=:99 && npm start"]
+# Using --system for PulseAudio because Docker runs as root and root cannot run user PulseAudio
+CMD ["sh", "-c", "mkdir -p /var/run/pulse && pulseaudio -D --system --disallow-exit --disable-shm || true && Xvfb :99 -ac -screen 0 1280x1024x24 & export DISPLAY=:99 && npx next start -p ${PORT:-3000}"]

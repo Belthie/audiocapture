@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio Capture</title>
+    <style>
+        :root {
+            --bg-color: #0d0f1a;
+            --card-bg: rgba(26, 29, 44, 0.7);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.4);
+            --accent-hover: #2563eb;
+            --success: #10b981;
+            --error: #ef4444;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at top, #1e1b4b 0%, var(--bg-color) 60%);
+            color: var(--text-primary);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0;
+            letter-spacing: -0.02em;
+        }
+
+        .highlight {
+            color: var(--accent);
+            text-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .wave {
+            width: 6px;
+            height: 24px;
+            background: var(--accent);
+            border-radius: 3px;
+            animation: wave 1.2s ease-in-out infinite;
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; height: 32px; }
+
+        @keyframes wave {
+            0%, 100% { transform: scaleY(0.5); }
+            50% { transform: scaleY(1.2); }
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin: 0 0 20px 0;
+            line-height: 1.5;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .url-input {
+            width: 100%;
+            padding: 18px 20px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        .url-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+            background: rgba(15, 23, 42, 0.8);
+        }
+
+        .url-input::placeholder {
+            color: #475569;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--accent), #4f46e5);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 14px 0 var(--accent-glow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--accent-glow);
+            background: linear-gradient(135deg, var(--accent-hover), #4338ca);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+            color: transparent;
+        }
+
+        .btn-primary:disabled::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 24px;
+            height: 24px;
+            margin: -12px 0 0 -12px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spinner 0.8s linear infinite;
+        }
+
+        @keyframes spinner {
+            to { transform: rotate(360deg); }
+        }
+
+        .status-message {
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            text-align: center;
+            font-weight: 500;
+            display: none;
+        }
+
+        .status-message.success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            display: block;
+        }
+
+        .status-message.error {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            display: block;
+        }
+
+        .result-container {
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+            animation: slideUp 0.4s ease;
+        }
+
+        .download-section {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: rgba(15, 23, 42, 0.4);
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid var(--card-border);
+        }
+
+        .audio-player {
+            width: 100%;
+            height: 40px;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        .audio-player::-webkit-media-controls-panel {
+            background-color: #1e293b;
+        }
+
+        .audio-player::-webkit-media-controls-current-time-display,
+        .audio-player::-webkit-media-controls-time-remaining-display {
+            color: var(--text-primary);
+        }
+
+        .btn-secondary {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-sizing: border-box;
+        }
+
+        .btn-secondary:hover {
+            background: var(--accent);
+            color: white;
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="logo-container">
+                <div class="wave"></div>
+                <div class="wave delay-1"></div>
+                <div class="wave delay-2"></div>
+                <h1 class="title">Audio<span class="highlight">Capture</span></h1>
+            </div>
+            
+            <p class="subtitle">Extract and record audio from any web source effortlessly.</p>
+            
+            <div class="input-group">
+                <input type="url" id="urlInput" placeholder="https://example.com/audio-page" class="url-input" required>
+                <button id="startBtn" class="btn-primary">Start Retrieval</button>
+            </div>
+
+            <div id="statusMessage" class="status-message"></div>
+
+            <div id="resultContainer" class="result-container">
+                <div class="download-section">
+                    <audio id="audioPlayer" controls class="audio-player"></audio>
+                    <a id="downloadBtn" href="#" download class="btn-secondary">Download Audio MP3 ⬇</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // -------------------------------------------------------------
+        // IMPORTANT: Update this variable with your actual Render URL!
+        // It will look something like: 'https://audiocapture-1abc.onrender.com'
+        // -------------------------------------------------------------
+        const RENDER_DOMAIN = 'https://YOUR_APP_NAME.onrender.com';
+        
+        const RENDER_BACKEND_URL = `${RENDER_DOMAIN}/api/capture`;
+
+        const startBtn = document.getElementById('startBtn');
+        const urlInput = document.getElementById('urlInput');
+        const statusMessage = document.getElementById('statusMessage');
+        const resultContainer = document.getElementById('resultContainer');
+        const audioPlayer = document.getElementById('audioPlayer');
+        const downloadBtn = document.getElementById('downloadBtn');
+
+        startBtn.addEventListener('click', async () => {
+            const url = urlInput.value.trim();
+            if (!url) return;
+
+            // Reset UI
+            startBtn.disabled = true;
+            statusMessage.className = 'status-message';
+            statusMessage.textContent = '';
+            resultContainer.style.display = 'none';
+
+            try {
+                const response = await fetch(RENDER_BACKEND_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url: url })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    statusMessage.className = 'status-message success';
+                    statusMessage.textContent = `✓ ${data.message}`;
+                    
+                    if (data.fileUrl) {
+                        // Create the full download URL linking to your Render server
+                        const fullFileUrl = data.fileUrl.startsWith('http') ? data.fileUrl : `${RENDER_DOMAIN}${data.fileUrl}`;
+                        
+                        audioPlayer.src = fullFileUrl;
+                        downloadBtn.href = fullFileUrl;
+                        resultContainer.style.display = 'flex';
+                    }
+                } else {
+                    statusMessage.className = 'status-message error';
+                    statusMessage.textContent = `⚠ ${data.error || 'Failed to start retrieval.'}`;
+                }
+            } catch (err) {
+                statusMessage.className = 'status-message error';
+                statusMessage.textContent = '⚠ Network error contacting backend. Make sure the Render server is configured.';
+                console.error(err);
+            } finally {
+                startBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

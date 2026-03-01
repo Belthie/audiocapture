@@ -25,7 +25,7 @@ export async function captureAudio(url: string): Promise<string> {
     let directAudioUrl = null;
 
     // 1. Silent Scrape attempt
-    page.on('response', response => {
+    page.on('response', (response: any) => {
         const contentType = response.headers()['content-type'] || '';
         if (contentType.includes('audio/mpeg') || response.url().endsWith('.mp3')) {
             directAudioUrl = response.url();
@@ -36,7 +36,7 @@ export async function captureAudio(url: string): Promise<string> {
     try {
         console.log('[CaptureEngine] Navigating to page...');
         await page.goto(url, { waitUntil: 'networkidle', timeout: 15000 });
-    } catch (err) {
+    } catch (err: any) {
         console.warn('[CaptureEngine] Navigation timeout or error, proceeding anyway.', err.message);
     }
 
@@ -75,7 +75,7 @@ export async function captureAudio(url: string): Promise<string> {
             outputPath
         ]);
 
-        ffmpeg.stderr.on('data', (d) => {
+        ffmpeg.stderr.on('data', (d: any) => {
             // Optional: console.log(`[FFmpeg] ${d.toString().trim()}`);
         });
 
@@ -96,7 +96,7 @@ export async function captureAudio(url: string): Promise<string> {
 
             // Check if any audio/video element is currently playing
             const isPlaying = await page.evaluate(() => {
-                const media = Array.from(document.querySelectorAll('audio, video'));
+                const media = Array.from(document.querySelectorAll('audio, video')) as HTMLMediaElement[];
                 if (media.length === 0) return true; // If no media tags, something custom might be playing, wait max time or assume it's still playing
                 return media.some(m => !m.paused && !m.ended);
             }).catch(() => false);
